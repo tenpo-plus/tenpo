@@ -468,13 +468,16 @@ footer{background:#030a1e;color:#aebbe0;padding:28px 0;font-size:12px}
 <section class="alt" id="company"><div class="wrap"><div class="sec-head"><span class="eyebrow">COMPANY</span><h2>会社概要</h2></div>
 <div class="company"><p><strong>サービス名：</strong>TENPO+</p><p><strong>事業内容：</strong>ホームページ企画・制作・更新サポート</p><p><strong>運営会社：</strong>株式会社インタラクティブ・エージェント</p><p><strong>電話番号：</strong><a href="tel:05017205977" style="color:var(--blue);font-weight:700">050-1720-5977</a></p><p><strong>所在地：</strong>神奈川県大和市下鶴間2-5-25</p><p><strong>メール：</strong><a href="mailto:a.kishi@interactive-agent.co.jp" style="color:var(--blue);font-weight:700">a.kishi@interactive-agent.co.jp</a></p></div></div></section>
 
-<section class="dark contact" id="contact"><div class="wrap"><div class="box"><span class="eyebrow">CONTACT</span><h2>まずはお気軽にご相談ください。</h2><p>お店のホームページについて、ご希望やご予算をお聞かせください。</p><form class="cf" id="cf" action="contact.php" method="post" novalidate>
+<section class="dark contact" id="contact"><div class="wrap"><div class="box"><span class="eyebrow">CONTACT</span><h2>まずはお気軽にご相談ください。</h2><p>お店のホームページについて、ご希望やご予算をお聞かせください。</p><form class="cf" id="cf" action="https://formsubmit.co/ajax/a.kishi@interactive-agent.co.jp" method="post" novalidate>
+<input type="hidden" name="_subject" value="【TENPO+】ホームページからのお問い合わせ">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="false">
 <div class="row2"><div><label for="cf-name">お名前<i>必須</i></label><input id="cf-name" name="name" type="text" autocomplete="name" maxlength="80" required></div>
 <div><label for="cf-email">メールアドレス<i>必須</i></label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required></div></div>
 <div class="row2"><div><label for="cf-tel">電話番号（任意）</label><input id="cf-tel" name="tel" type="tel" autocomplete="tel" maxlength="30" inputmode="tel"></div>
 <div><label for="cf-topic">ご相談の種類</label><select id="cf-topic" name="topic"><option>無料お試し制作について</option><option>制作について</option><option>料金について</option><option>公開サポートについて</option><option>その他</option></select></div></div>
 <div><label for="cf-message">ご相談内容<i>必須</i></label><textarea id="cf-message" name="message" maxlength="3000" required placeholder="お店の業種や、ご希望などをご記入ください"></textarea></div>
-<div class="hp" aria-hidden="true"><label>website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+<div class="hp" aria-hidden="true"><label>website<input name="_honey" type="text" tabindex="-1" autocomplete="off"></label></div>
 <input type="hidden" name="elapsed" id="cf-elapsed" value="">
 <label class="agree"><input type="checkbox" name="agree" value="1" required><span>お預かりした個人情報は、お問い合わせへの対応のみに使用します。内容に同意のうえ、送信します。<i>必須</i></span></label>
 <div class="cf-msg" id="cf-msg" role="status" aria-live="polite"></div>
@@ -561,13 +564,15 @@ if(cf){
     if(!n||!b){show('お名前とご相談内容を入力してください。',false);return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){show('メールアドレスの形式をご確認ください。',false);return}
     if(!cf.agree.checked){show('個人情報の取り扱いへの同意にチェックを入れてください。',false);return}
-    document.getElementById('cf-elapsed').value=((Date.now()-t0)/1000).toFixed(1);
+    if(cf._honey&&cf._honey.value){show('お問い合わせを受け付けました。内容を確認のうえ、ご連絡いたします。',true);return}
+    if((Date.now()-t0)/1000<3){show('送信が早すぎます。少し待ってからもう一度お試しください。',false);return}
+    var fd=new FormData(cf);fd.delete('elapsed');
     btn2.disabled=true;btn2.textContent='送信中…';
-    fetch(cf.getAttribute('action'),{method:'POST',body:new FormData(cf),headers:{'X-Requested-With':'fetch'}})
+    fetch(cf.getAttribute('action'),{method:'POST',body:fd,headers:{'Accept':'application/json'}})
       .then(function(r){return r.json()})
       .then(function(d){
-        if(d&&d.ok){show(d.message,true);cf.reset()}
-        else{show((d&&d.message)||'送信できませんでした。',false)}
+        if(d&&(d.success===true||d.success==='true')){show('お問い合わせを受け付けました。内容を確認のうえ、ご連絡いたします。',true);cf.reset()}
+        else{show('送信できませんでした。お手数ですが、お電話またはメールでご連絡ください。',false)}
       })
       .catch(function(){show('送信できませんでした。お手数ですが、お電話またはメールでご連絡ください。',false)})
       .then(function(){btn2.disabled=false;btn2.textContent='✉ この内容で送信する'});
